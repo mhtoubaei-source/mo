@@ -1,30 +1,3 @@
-export type UserRole = 
-  | 'super_admin' 
-  | 'identity_manager' 
-  | 'people_manager' 
-  | 'sections_manager' 
-  | 'homepage_manager' 
-  | 'media_manager' 
-  | 'menu_manager' 
-  | 'announcement_manager' 
-  | 'appearance_manager' 
-  | 'seo_manager' 
-  | 'content_editor';
-
-export interface CMSPermissions {
-  manageIdentity: boolean;
-  managePeople: boolean;
-  manageSections: boolean;
-  manageHomepage: boolean;
-  manageMedia: boolean;
-  manageMenus: boolean;
-  manageAnnouncements: boolean;
-  manageAppearance: boolean;
-  manageSeo: boolean;
-  publishContent: boolean;
-  rollbackContent: boolean;
-}
-
 export interface InstitutionalIdentity {
   fullName: string;
   shortName: string;
@@ -49,21 +22,22 @@ export interface InstitutionalIdentity {
   copyrightText: string;
 }
 
-export type PersonCategory = 
-  | 'directors' 
-  | 'faculty' 
-  | 'supervisors' 
-  | 'evaluators' 
-  | 'researchers' 
-  | 'core_members' 
+export type PersonCategory =
+  | 'directors'
+  | 'faculty'
+  | 'supervisors'
+  | 'evaluators'
+  | 'researchers'
+  | 'core_members'
   | 'research_assistants';
 
 export interface PersonProfile {
   id: string;
+  userId?: string | null;
   fullName: string;
   avatarUrl: string;
-  academicTitle: string; // e.g. استاد تمام، دکتری تخصصی
-  organizationalRole: string; // e.g. رئیس پژوهشکده هوش مصنوعی
+  academicTitle: string;
+  organizationalRole: string;
   specialty: string;
   researchInterests: string[];
   shortBio: string;
@@ -83,8 +57,9 @@ export interface ResearchCenter {
   code: string;
   description: string;
   imageUrl: string;
-  leadId: string;
+  leadId: string | null;
   membersCount: number;
+  isActive: boolean;
 }
 
 export interface SiteSection {
@@ -110,23 +85,35 @@ export interface HomepageConfig {
   ctaText: string;
   ctaLink: string;
   enableGlobalSearch: boolean;
-  sectionOrder: string[]; // array of section IDs in order
+  sectionOrder: string[];
   featuredResearchCenterIds: string[];
   featuredArticleIds: string[];
   featuredPeopleIds: string[];
   activeCallId: string;
 }
 
+export type MediaCategory =
+  | 'profiles'
+  | 'logos'
+  | 'centers'
+  | 'articles'
+  | 'headers'
+  | 'documents'
+  | 'manuscripts';
+
 export interface MediaAsset {
   id: string;
+  storageKey: string;
   name: string;
   url: string;
-  category: 'profiles' | 'logos' | 'centers' | 'articles' | 'headers' | 'documents';
+  category: MediaCategory;
   displayName: string;
   fileSize: string;
+  byteSize: number;
   mimeType: string;
   altText: string;
   uploadedAt: string;
+  uploaderId: string | null;
   uploaderName?: string;
   isPrivate: boolean;
 }
@@ -137,7 +124,7 @@ export interface MenuItem {
   path: string;
   isEnabled: boolean;
   displayOrder: number;
-  parentId?: string;
+  parentId?: string | null;
   isExternal: boolean;
   targetGroup: 'public' | 'user_panel' | 'both';
 }
@@ -148,6 +135,7 @@ export interface Announcement {
   title: string;
   content: string;
   imageUrl?: string;
+  attachmentMediaId?: string | null;
   attachmentUrl?: string;
   startDate: string;
   endDate: string;
@@ -156,7 +144,7 @@ export interface Announcement {
 }
 
 export interface AppearanceSettings {
-  primaryColor: string; // hex or tailwind class
+  primaryColor: string;
   secondaryColor: string;
   fontFamily: 'Vazirmatn' | 'Sahel' | 'Shabnam';
   visibleSections: Record<string, boolean>;
@@ -165,13 +153,14 @@ export interface AppearanceSettings {
   ogImage: string;
 }
 
-export interface CustomLabels {
-  [key: string]: string;
-}
+export type CustomLabels = Record<string, string>;
 
 export interface VersionSnapshot {
   id: string;
+  versionNumber: number;
   timestamp: string;
+  publishedAt?: string | null;
+  authorId?: string | null;
   author: string;
   changesSummary: string;
   identity: InstitutionalIdentity;
@@ -184,13 +173,28 @@ export interface VersionSnapshot {
 
 export interface AuditLogEntry {
   id: string;
-  actorName: string;
-  actorRole: string;
-  action: 'create' | 'update' | 'delete' | 'publish' | 'rollback';
+  actorUserId: string | null;
+  actorEmail: string;
+  actorRoles: string[];
+  action: string;
   resourceType: string;
   resourceId: string;
-  oldValue?: string;
-  newValue?: string;
+  oldValue?: string | null;
+  newValue?: string | null;
+  outcome: 'success' | 'denied' | 'error';
+  ipAddress?: string | null;
   timestamp: string;
-  isPublished: boolean;
+}
+
+export interface PublicSitePayload {
+  identity: InstitutionalIdentity;
+  people: PersonProfile[];
+  researchCenters: ResearchCenter[];
+  sections: SiteSection[];
+  homepage: HomepageConfig;
+  menus: MenuItem[];
+  announcements: Announcement[];
+  appearance: AppearanceSettings;
+  customLabels: CustomLabels;
+  activePublishedVersion: number | null;
 }

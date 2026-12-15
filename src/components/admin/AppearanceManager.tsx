@@ -1,30 +1,43 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCMS } from '../../context/CMSContext';
+import { useToast } from '../shared/ToastProvider';
+import type { AppearanceSettings } from '../../types/cms';
 import { Palette, Save, Globe } from 'lucide-react';
 
 export const AppearanceManager: React.FC = () => {
   const { appearance, updateAppearance, customLabels, updateLabel } = useCMS();
+  const { showToast } = useToast();
   const [form, setForm] = useState(appearance);
   const [newLabelKey, setNewLabelKey] = useState('');
   const [newLabelVal, setNewLabelVal] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    setForm(appearance);
+  }, [appearance]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateAppearance(form);
-    alert('تنظیمات ظاهری، رنگ‌بندی و سئو با موفقیت ذخیره شد.');
+    try {
+      await updateAppearance(form);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در ذخیره تنظیمات ظاهری', 'error');
+    }
   };
 
-  const handleAddLabel = (e: React.FormEvent) => {
+  const handleAddLabel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newLabelKey || !newLabelVal) return;
-    updateLabel(newLabelKey, newLabelVal);
-    setNewLabelKey('');
-    setNewLabelVal('');
-    alert('برچسب سفارشی ثبت شد.');
+    try {
+      await updateLabel(newLabelKey, newLabelVal);
+      setNewLabelKey('');
+      setNewLabelVal('');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در ثبت برچسب', 'error');
+    }
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
+    <div className="space-y-6" dir="rtl">
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-6">
         <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
@@ -32,14 +45,14 @@ export const AppearanceManager: React.FC = () => {
           </div>
           <div>
             <h3 className="font-bold text-lg text-[#142B4A]">۲۳.۸ و ۲۳.۹ مدیریت ظاهر، طراحی، SEO و برچسب‌ها</h3>
-            <p className="text-xs text-gray-500">انتخاب رنگ سازمانی، فونت، عناوین متا، Open Graph و شخصی‌سازی متن برچسب‌ها و دکمه‌ها.</p>
+            <p className="text-xs text-gray-500">انتخاب رنگ سازمانی، فونت تاییدشده، عناوین متا، Open Graph و برچسب‌های سفارشی.</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-gray-700">رنگ اصلی سازمانی (Primary Color)</label>
+              <label className="text-xs font-semibold text-gray-700">رنگ اصلی سازمانی</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -60,8 +73,8 @@ export const AppearanceManager: React.FC = () => {
               <label className="text-xs font-semibold text-gray-700">فونت رسمی سامانه</label>
               <select
                 value={form.fontFamily}
-                onChange={e => setForm({ ...form, fontFamily: e.target.value as any })}
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#142B4A]"
+                onChange={e => setForm({ ...form, fontFamily: e.target.value as AppearanceSettings['fontFamily'] })}
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs"
               >
                 <option value="Vazirmatn">وزیرمتن (Vazirmatn - پیش‌فرض استاندارد)</option>
                 <option value="Sahel">ساحل (Sahel)</option>
@@ -76,7 +89,7 @@ export const AppearanceManager: React.FC = () => {
               تنظیمات سئو (SEO) و Open Graph
             </h4>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-gray-700">عنوان سئو صفحات (SEO Title)</label>
+              <label className="text-xs font-semibold text-gray-700">عنوان سئو صفحات</label>
               <input
                 type="text"
                 value={form.seoTitle}
@@ -85,7 +98,7 @@ export const AppearanceManager: React.FC = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-gray-700">توضیحات متا (SEO Description)</label>
+              <label className="text-xs font-semibold text-gray-700">توضیحات متا</label>
               <textarea
                 rows={2}
                 value={form.seoDescription}
@@ -106,10 +119,9 @@ export const AppearanceManager: React.FC = () => {
           </div>
         </form>
 
-        {/* Custom Labels Section (23.9) */}
         <div className="pt-6 border-t border-gray-200 space-y-4">
-          <h4 className="font-bold text-sm text-[#142B4A]">۲۳.۹ مدیریت برچسب‌ها و عناوین سفارشی (بدون تغییر ساختار فنی)</h4>
-          <form onSubmit={handleAddLabel} className="flex gap-3">
+          <h4 className="font-bold text-sm text-[#142B4A]">۲۳.۹ مدیریت برچسب‌ها و عناوین سفارشی</h4>
+          <form onSubmit={handleAddLabel} className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               placeholder="کلید فنی (مثلا btn_submit)"
@@ -124,7 +136,7 @@ export const AppearanceManager: React.FC = () => {
               onChange={e => setNewLabelVal(e.target.value)}
               className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs flex-1"
             />
-            <button type="submit" className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">
+            <button type="submit" className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
               افزودن برچسب
             </button>
           </form>
@@ -138,7 +150,6 @@ export const AppearanceManager: React.FC = () => {
             ))}
           </div>
         </div>
-
       </div>
     </div>
   );
