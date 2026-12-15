@@ -1,0 +1,6 @@
+{
+  "name": "سامانه جامع مدیریت محتوا و پژوهش دانشگاهی (CMS)",
+  "description": "سامانه جامع مدیریت محتوا، مدیریت اعضا، هسته‌های علمی، رسانه‌ها، تنظیمات ظاهری، و سیستم پیش‌نویس و انتشار با پشتیبانی کامل زبان فارسی و راست‌چین.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
